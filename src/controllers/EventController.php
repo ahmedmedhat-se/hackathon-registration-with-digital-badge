@@ -5,7 +5,7 @@ class EventController
     public function index(): void
     {
         $events = Event::all();
-        require __DIR__ . '/../views/events/index.php';
+        $this->render('events/index', ['events' => $events]);
     }
 
     public function show(string $id): void
@@ -27,6 +27,16 @@ class EventController
         $isFull = $event['max_participants'] !== null
             && $approvedCount >= (int) $event['max_participants'];
 
-        require __DIR__ . '/../views/events/show.php';
+        $this->render('events/show', [
+            'event' => $event,
+            'userRegistered' => $userRegistered,
+            'isFull' => $isFull,
+        ]);
+    }
+
+    private function render(string $view, array $data = []): void
+    {
+        extract($data);
+        require __DIR__ . '/../views/' . $view . '.php';
     }
 }

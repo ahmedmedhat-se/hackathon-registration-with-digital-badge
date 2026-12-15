@@ -15,23 +15,21 @@ if (file_exists($envFile)) {
     }
 }
 
-require __DIR__ . '/../core/Database.php';
-require __DIR__ . '/../core/Auth.php';
-require __DIR__ . '/../core/Csrf.php';
-require __DIR__ . '/../core/Router.php';
-
-require __DIR__ . '/../models/User.php';
-require __DIR__ . '/../models/Event.php';
-require __DIR__ . '/../models/Registration.php';
-require __DIR__ . '/../models/Badge.php';
-
-require __DIR__ . '/../services/BadgeService.php';
-
-require __DIR__ . '/../controllers/AuthController.php';
-require __DIR__ . '/../controllers/EventController.php';
-require __DIR__ . '/../controllers/RegistrationController.php';
-require __DIR__ . '/../controllers/BadgeController.php';
-require __DIR__ . '/../controllers/AdminController.php';
+spl_autoload_register(function (string $class): void {
+    $paths = [
+        __DIR__ . '/../src/core/',
+        __DIR__ . '/../src/models/',
+        __DIR__ . '/../src/controllers/',
+        __DIR__ . '/../src/services/',
+    ];
+    foreach ($paths as $path) {
+        $file = $path . $class . '.php';
+        if (file_exists($file)) {
+            require $file;
+            return;
+        }
+    }
+});
 
 Auth::start();
 

@@ -84,4 +84,14 @@ class Registration
         $stmt->execute(['status' => $status, 'id' => $id]);
         return $stmt->rowCount() > 0;
     }
+
+    public static function countApprovedByEvent(int $eventId): int
+    {
+        $stmt = db()->prepare(
+            "SELECT COUNT(*) FROM registrations
+             WHERE event_id = :event_id AND status = 'approved'"
+        );
+        $stmt->execute(['event_id' => $eventId]);
+        return (int) $stmt->fetchColumn();
+    }
 }

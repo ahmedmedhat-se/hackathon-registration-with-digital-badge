@@ -1,6 +1,6 @@
 <?php
 
-class Registration
+class RegistrationController
 {
     public static function create(int $userId, int $eventId): int
     {

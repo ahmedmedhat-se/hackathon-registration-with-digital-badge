@@ -6,16 +6,24 @@ class BadgeService
     {
         if (Badge::existsForRegistration((int) $registration['id'])) {
             $existing = self::findByRegistration((int) $registration['id']);
-            return $existing;
+            if ($existing) {
+                $file = __DIR__ . '/../../public/uploads/badges/' . $existing['badge_code'] . '.html';
+                if (!file_exists($file)) {
+                    self::saveFile($existing['badge_code'], self::renderPdf($existing));
+                }
+                return $existing;
+            }
         }
 
         $code = self::generateCode();
         Badge::create((int) $registration['id'], $code);
 
         $badge = Badge::findByCode($code);
+        if (!$badge) {
+            throw new RuntimeException('Failed to load generated badge.');
+        }
 
-        $pdfPath = self::renderPdf($badge);
-        self::saveFile($badge['badge_code'], $pdfPath);
+        self::saveFile($badge['badge_code'], self::renderPdf($badge));
 
         return $badge;
     }
@@ -47,6 +55,7 @@ class BadgeService
     private static function renderPdf(array $badge): string
     {
         ob_start();
+        extract(['badge' => $badge]);
         require __DIR__ . '/../views/badges/badge_pdf.php';
         return ob_get_clean();
     }
