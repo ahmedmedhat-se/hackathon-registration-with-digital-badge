@@ -1,10 +1,15 @@
+DROP TABLE IF EXISTS badges CASCADE;
+DROP TABLE IF EXISTS registrations CASCADE;
+DROP TABLE IF EXISTS events CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
+
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(150) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
     role VARCHAR(20) NOT NULL DEFAULT 'participant'
-        CHECK (role IN ('participant','admin')),
+        CHECK (role IN ('participant', 'admin')),
     created_at TIMESTAMP DEFAULT NOW()
 );
 
@@ -23,9 +28,9 @@ CREATE TABLE registrations (
     user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     event_id INT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
     status VARCHAR(20) NOT NULL DEFAULT 'pending'
-        CHECK (status IN ('pending','approved','rejected')),
+        CHECK (status IN ('pending', 'approved', 'rejected')),
     created_at TIMESTAMP DEFAULT NOW(),
-    UNIQUE(user_id, event_id)
+    UNIQUE (user_id, event_id)
 );
 
 CREATE TABLE badges (
